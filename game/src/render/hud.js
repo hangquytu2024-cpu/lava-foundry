@@ -267,5 +267,6 @@ export function drawMenu(g, s, buttons, levels) {
 function shortBrief(brief, max) {
   if (brief.length <= max) return brief;
   const cut = brief.slice(0, max);
-  return `${cut.slice(0, cut.lastIndexOf(' '))}...`;
+  const words = cut.slice(0, cut.lastIndexOf(' '));
+  return `${/[,.;:]$/.test(words) ? words.slice(0, -1) : words}...`;
 }

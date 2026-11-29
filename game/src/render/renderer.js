@@ -106,7 +106,32 @@ export class Renderer {
     }
   }
 
+  /** On an empty first floor, points at the first bolt and shows the drag to make. */
+  drawStartHint(g, s) {
+    if (s.levelIndex !== 0 || s.blueprint.beams.length || s.builder.from >= 0) return;
+    const [x, y] = s.level.anchors[0];
+    const k = (s.time * 0.6) % 1;
+    const tx = x + 130 * k;
+    const ty = y + 50 * k;
+    g.save();
+    g.strokeStyle = '#ffe08a';
+    g.lineWidth = 3;
+    g.setLineDash([8, 7]);
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x + 130, y + 50);
+    g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = '#ffe08a';
+    g.beginPath();
+    g.arc(tx, ty, 6, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+    this.drawTag(g, x + 20, y - 24, 'Press here, drag along the dashes, release', true);
+  }
+
   drawBuildGuides(g, s) {
+    this.drawStartHint(g, s);
     const b = s.builder;
     const hover = b.hoverPoint();
     if (hover >= 0) {

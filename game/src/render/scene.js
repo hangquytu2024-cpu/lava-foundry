@@ -201,16 +201,27 @@ export function drawBeam(g, textures, ax, ay, bx, by, mat, heat, stress, options
   g.save();
   g.translate(ax, ay);
   g.rotate(Math.atan2(dy, dx));
-  const t = mat.thick;
+  // Drawn a little thicker than the collision width, so the material reads in a small picture.
+  const t = mat.thick + (mat.key === 'chain' ? 0 : 4);
   if (options.ghost) g.globalAlpha = 0.55;
   if (mat.key === 'girder') {
     g.fillStyle = textures.steel;
     g.fillRect(0, -t / 2, len, t);
+    // I-beam: bright top flange, dark bottom flange, a shadowed web and rivet pairs.
+    g.fillStyle = '#c4d4e0';
+    g.fillRect(0, -t / 2, len, 2.5);
     g.fillStyle = '#2c3640';
-    g.fillRect(0, -t / 2, len, 2);
-    g.fillRect(0, t / 2 - 2, len, 2);
-    g.fillStyle = '#d8e2ea';
-    for (let x = 9; x < len - 4; x += 18) g.fillRect(x - 1, -1, 2, 2);
+    g.fillRect(0, t / 2 - 3, len, 3);
+    g.fillStyle = 'rgba(20,28,36,0.35)';
+    g.fillRect(0, -t / 2 + 4, len, t - 8);
+    for (let x = 11; x < len - 6; x += 20) {
+      for (const y of [-t / 2 + 3.6, t / 2 - 4.6]) {
+        g.fillStyle = '#e6eef4';
+        g.beginPath();
+        g.arc(x, y, 1.3, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
   } else if (mat.key === 'plank') {
     g.fillStyle = textures.oak;
     g.fillRect(0, -t / 2, len, t);
@@ -223,11 +234,18 @@ export function drawBeam(g, textures, ax, ay, bx, by, mat, heat, stress, options
       }
     }
     g.strokeStyle = 'rgba(40,20,8,0.8)';
-    g.lineWidth = 1;
+    g.lineWidth = 1.5;
     g.strokeRect(0, -t / 2, len, t);
+    // Iron straps with a nail at each end of the plank.
+    for (const x of [5, len - 11]) {
+      g.fillStyle = '#4a4038';
+      g.fillRect(x, -t / 2 - 0.5, 6, t + 1);
+      g.fillStyle = '#d9c7a8';
+      g.fillRect(x + 2, -1, 2, 2);
+    }
   } else if (mat.key === 'chain') {
-    g.strokeStyle = '#9aa7b3';
-    g.lineWidth = 2;
+    g.strokeStyle = '#b4c0cb';
+    g.lineWidth = 2.6;
     for (let x = 0; x < len; x += 8) {
       g.beginPath();
       if ((x / 8) % 2 === 0) g.ellipse(x + 4, 0, 5, 2.6, 0, 0, Math.PI * 2);
@@ -281,13 +299,23 @@ function drawJoint(g, x, y, torn) {
     g.fill();
     return;
   }
+  // A riveted gusset plate joining the beams.
   g.fillStyle = '#20262d';
   g.beginPath();
-  g.arc(x, y, 5, 0, Math.PI * 2);
+  g.arc(x, y, 8.5, 0, Math.PI * 2);
   g.fill();
-  g.fillStyle = '#b8c6d2';
+  g.strokeStyle = '#8fa3b5';
+  g.lineWidth = 1.5;
+  g.stroke();
+  g.fillStyle = '#dbe5ec';
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    g.beginPath();
+    g.arc(x + Math.cos(a) * 5.4, y + Math.sin(a) * 5.4, 1.1, 0, Math.PI * 2);
+    g.fill();
+  }
   g.beginPath();
-  g.arc(x, y, 2.4, 0, Math.PI * 2);
+  g.arc(x, y, 2.8, 0, Math.PI * 2);
   g.fill();
 }
 
