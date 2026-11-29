@@ -64,38 +64,40 @@ export class PourRun {
     }
   }
 
+  /**
+   * Updates each billet's state, then recounts the totals from those states, so a billet
+   * that bounces back out of the mould or rolls free after sticking is never counted twice.
+   */
   track() {
     const m = this.level.mould;
     for (const b of this.world.billets) {
-      if (b.state === 'lost') {
-        if (!b.counted) {
-          b.counted = true;
-          if (b.was === 'stuck') this.stuck--;
-          this.lost++;
+      if (b.state === 'lost') continue;
+      const inMould = b.x > m.x1 && b.x < m.x2 && b.y > m.y1 - 4 && b.y < m.y2;
+      if (inMould) {
+        if (b.state !== 'delivered') {
+          b.state = 'delivered';
+          if (!b.announced) {
+            b.announced = true;
+            this.world.events.push({ type: 'deliver', x: b.x, y: b.y, count: this.countDelivered() });
+          }
         }
         continue;
       }
-      if (b.state !== 'delivered' && b.x > m.x1 && b.x < m.x2 && b.y > m.y1 - 4 && b.y < m.y2) {
-        if (b.state === 'stuck') this.stuck--;
-        b.state = 'delivered';
-        this.delivered++;
-        this.world.events.push({ type: 'deliver', x: b.x, y: b.y, count: this.delivered });
-        continue;
-      }
-      if (b.state === 'delivered') continue;
+      if (b.state === 'delivered') b.state = 'live';
       const speed = Math.hypot(b.x - b.px, b.y - b.py) / STEP;
       b.still = speed < STUCK_SPEED ? b.still + STEP : 0;
-      if (b.state === 'live' && b.still > STUCK_TIME) {
-        b.state = 'stuck';
-        b.was = 'stuck';
-        this.stuck++;
-      } else if (b.state === 'stuck' && b.still === 0) {
-        b.state = 'live';
-        this.stuck--;
-      }
+      if (b.state === 'live' && b.still > STUCK_TIME) b.state = 'stuck';
+      else if (b.state === 'stuck' && b.still === 0) b.state = 'live';
     }
+    this.delivered = this.countDelivered();
+    this.lost = this.world.billets.filter((b) => b.state === 'lost').length;
+    this.stuck = this.world.billets.filter((b) => b.state === 'stuck').length;
     const poured = this.ladles.every((l) => l.poured >= l.count);
     const settled = this.world.billets.every((b) => b.state !== 'live');
     if (poured && this.time > this.lastPourAt + 1 && (settled || this.time > this.lastPourAt + OVERTIME)) this.done = true;
+  }
+
+  countDelivered() {
+    return this.world.billets.filter((b) => b.state === 'delivered').length;
   }
 }
