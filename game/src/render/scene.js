@@ -161,20 +161,27 @@ export function drawLadle(g, ladle, time) {
   }
 }
 
-export function drawAnchors(g, level, time, pulse) {
-  for (const [x, y] of level.anchors) {
+/** A bolt head: a dark washer with a hex nut, brighter as `k` (0..1) pulses. */
+export function drawBoltHead(g, x, y, scale, k) {
+  g.fillStyle = '#4b3a1e';
+  g.beginPath();
+  g.arc(x, y, 9 * scale, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = `rgb(${220 + 35 * k},${170 + 40 * k},60)`;
+  g.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    g.lineTo(x + Math.cos(a) * 6 * scale, y + Math.sin(a) * 6 * scale);
+  }
+  g.fill();
+}
+
+/** The level's bolts and any rock bolts the player drilled in (`extra`, points with x and y). */
+export function drawAnchors(g, level, time, pulse, extra = []) {
+  const all = [...level.anchors, ...extra.map((p) => [p.x, p.y])];
+  for (const [x, y] of all) {
     const k = pulse ? 0.5 + 0.5 * Math.sin(time * 4 + x) : 0;
-    g.fillStyle = '#4b3a1e';
-    g.beginPath();
-    g.arc(x, y, 9, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = `rgb(${220 + 35 * k},${170 + 40 * k},60)`;
-    g.beginPath();
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      g.lineTo(x + Math.cos(a) * 6, y + Math.sin(a) * 6);
-    }
-    g.fill();
+    drawBoltHead(g, x, y, 1, k);
     if (pulse) {
       g.strokeStyle = `rgba(255,210,90,${0.35 * k})`;
       g.lineWidth = 2;

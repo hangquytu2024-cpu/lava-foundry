@@ -158,6 +158,7 @@ export class Session {
     this.builder.cancel();
     const mat = MATERIALS[tool];
     if (mat) this.say(`${mat.label}: ${mat.note}`);
+    else if (tool === 'bolt') this.say('Rock Bolt: click rock to drill a new fixed point, $30');
   }
 
   key(code, ctrl) {
@@ -190,7 +191,8 @@ export class Session {
     else if (code === 'KeyB') {
       if (this.mode === 'run' && this.level.free) this.dropBillet();
       else this.setTool('billet');
-    } else if (/^Digit[1-4]$/.test(code)) {
+    } else if (code === 'Digit5') this.setTool('bolt');
+    else if (/^Digit[1-4]$/.test(code)) {
       const key = Object.values(MATERIALS).find((m) => m.hotkey === code.slice(5));
       if (key && this.level.materials.includes(key.key)) this.setTool(key.key);
     }

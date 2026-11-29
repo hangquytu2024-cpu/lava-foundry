@@ -5,7 +5,7 @@
 
 import { MATERIALS, MATERIAL_ORDER } from '../physics/materials.js';
 import { WORLD_H, WORLD_W } from '../levels/levels.js';
-import { drawBeam } from './scene.js';
+import { drawBeam, drawBoltHead } from './scene.js';
 
 const FONT = '"Trebuchet MS", system-ui, sans-serif';
 
@@ -110,50 +110,56 @@ export function drawTopBar(g, s, buttons) {
 }
 
 export function drawToolbar(g, s, buttons, textures) {
-  const tools = [...MATERIAL_ORDER.filter((k) => s.level.materials.includes(k)), 'erase'];
+  const tools = [...MATERIAL_ORDER.filter((k) => s.level.materials.includes(k)), 'bolt', 'erase'];
   if (s.level.free) tools.push('billet');
-  panel(g, 6, 54, 86, tools.length * 82 + 80, 0.9);
+  const step = 74;
+  panel(g, 6, 54, 86, tools.length * step + 98, 0.9);
   text(g, 'PARTS', 49, 70, 11, '#9aa7b3', 'center');
   tools.forEach((tool, i) => {
     const x = 12;
-    const y = 78 + i * 82;
+    const y = 78 + i * step;
     const selected = s.tool === tool;
     g.fillStyle = selected ? '#4a2a14' : '#1c1b20';
-    g.fillRect(x, y, 74, 76);
+    g.fillRect(x, y, 74, 68);
     g.strokeStyle = selected ? '#ffb347' : 'rgba(143,163,181,0.4)';
     g.lineWidth = selected ? 3 : 1;
-    g.strokeRect(x + 0.5, y + 0.5, 73, 75);
+    g.strokeRect(x + 0.5, y + 0.5, 73, 67);
     const mat = MATERIALS[tool];
     if (mat) {
-      drawBeam(g, textures, x + 12, y + 34, x + 62, y + 20, mat, 0, null);
-      text(g, mat.short, x + 37, y + 52, 12, '#f2e6d8', 'center');
-      text(g, `$${Math.round(mat.costPerPx * 100)}/m`, x + 37, y + 68, 11, '#ffd166', 'center');
+      drawBeam(g, textures, x + 12, y + 30, x + 62, y + 18, mat, 0, null);
+      text(g, mat.short, x + 37, y + 47, 12, '#f2e6d8', 'center');
+      text(g, `$${Math.round(mat.costPerPx * 100)}/m`, x + 37, y + 62, 11, '#ffd166', 'center');
       text(g, mat.hotkey, x + 6, y + 14, 11, '#9aa7b3');
+    } else if (tool === 'bolt') {
+      drawBoltHead(g, x + 37, y + 24, 1.3, 0);
+      text(g, 'Rock Bolt', x + 37, y + 47, 12, '#f2e6d8', 'center');
+      text(g, '$30 each', x + 37, y + 62, 11, '#ffd166', 'center');
+      text(g, '5', x + 6, y + 14, 11, '#9aa7b3');
     } else if (tool === 'erase') {
       g.strokeStyle = '#ff6a4a';
       g.lineWidth = 4;
       g.beginPath();
-      g.moveTo(x + 26, y + 14);
-      g.lineTo(x + 48, y + 36);
-      g.moveTo(x + 48, y + 14);
-      g.lineTo(x + 26, y + 36);
+      g.moveTo(x + 27, y + 12);
+      g.lineTo(x + 47, y + 32);
+      g.moveTo(x + 47, y + 12);
+      g.lineTo(x + 27, y + 32);
       g.stroke();
-      text(g, 'Erase', x + 37, y + 56, 12, '#f2e6d8', 'center');
-      text(g, 'X / right', x + 37, y + 70, 10, '#9aa7b3', 'center');
+      text(g, 'Erase', x + 37, y + 49, 12, '#f2e6d8', 'center');
+      text(g, 'X / right', x + 37, y + 62, 10, '#9aa7b3', 'center');
     } else {
-      const glow = g.createRadialGradient(x + 37, y + 26, 2, x + 37, y + 26, 14);
+      const glow = g.createRadialGradient(x + 37, y + 22, 2, x + 37, y + 22, 14);
       glow.addColorStop(0, '#fff2b0');
       glow.addColorStop(1, '#e2451c');
       g.fillStyle = glow;
       g.beginPath();
-      g.arc(x + 37, y + 26, 13, 0, Math.PI * 2);
+      g.arc(x + 37, y + 22, 12, 0, Math.PI * 2);
       g.fill();
-      text(g, 'Billet', x + 37, y + 56, 12, '#f2e6d8', 'center');
-      text(g, 'B', x + 37, y + 70, 10, '#9aa7b3', 'center');
+      text(g, 'Billet', x + 37, y + 49, 12, '#f2e6d8', 'center');
+      text(g, 'B', x + 37, y + 62, 10, '#9aa7b3', 'center');
     }
-    buttons.push({ x, y, w: 74, h: 76, action: `tool:${tool}` });
+    buttons.push({ x, y, w: 74, h: 68, action: `tool:${tool}` });
   });
-  const y = 78 + tools.length * 82;
+  const y = 78 + tools.length * step;
   button(g, buttons, 12, y, 74, 30, s.stressView ? 'Stress on' : 'Stress off', 'stress', { size: 11, hover: s.hover, selected: s.stressView });
   button(g, buttons, 12, y + 36, 74, 30, s.muted ? 'Sound off' : 'Sound on', 'mute', { size: 11, hover: s.hover });
 }
@@ -200,7 +206,7 @@ export function drawStressLegend(g) {
 export function drawBottomBar(g, s) {
   panel(g, 0, WORLD_H - 24, WORLD_W, 24, 0.85);
   let hint;
-  if (s.mode === 'build') hint = 'Drag from a gold bolt or a joint to place a part. Grid snap 20 px. 1-4 parts, X erase, Z undo, C clear, Space pour, Tab stress, M sound';
+  if (s.mode === 'build') hint = 'Drag from a gold bolt or a joint to place a part. Grid snap 20 px. 1-4 parts, 5 rock bolt, X erase, Z undo, C clear, Space pour, Tab stress, M sound';
   else if (s.mode === 'run') hint = s.level.free ? 'Pouring. B drops a billet at the cursor. S slow motion, Space back to the build, R pour again' : 'Pouring. S slow motion, P pause, Space back to the build, R pour again, Tab stress colours';
   else hint = 'Enter rebuild at the failure, P replay the failure in slow motion, R pour again, N next floor, Esc menu';
   text(g, hint, 12, WORLD_H - 7, 12, '#c9d6e0', 'left', 'normal');

@@ -53,6 +53,9 @@ export class Effects {
         this.emit('flame', e.x, e.y, 26, 120, Math.PI * 0.8);
         this.emit('smoke', e.x, e.y, 6, 40, Math.PI * 0.6);
         this.label('CHARRED', e.x, e.y - 18, '#ffb347');
+      } else if (e.type === 'bubble') {
+        this.emit('flame', e.x, e.y, 4, 70, Math.PI * 0.4);
+        this.emit('smoke', e.x, e.y - 6, 1, 25, Math.PI * 0.3);
       } else if (e.type === 'sizzle') {
         this.emit('smoke', e.x, e.y, 1, 30, Math.PI * 0.5);
       } else if (e.type === 'lava') {

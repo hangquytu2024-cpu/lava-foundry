@@ -5,10 +5,10 @@
 import { createTextures } from './textures.js';
 import { paintBackdrop } from './backdrop.js';
 import { MATERIALS } from '../physics/materials.js';
-import { GRID } from '../build/blueprint.js';
+import { BOLT_COST, GRID } from '../build/blueprint.js';
 import { WORLD_H, WORLD_W } from '../levels/levels.js';
 import {
-  drawAnchors, drawBeam, drawBillets, drawBlueprint, drawLadle, drawLava, drawMould, drawRail,
+  drawAnchors, drawBeam, drawBillets, drawBoltHead, drawBlueprint, drawLadle, drawLava, drawMould, drawRail,
   drawSolids, drawWorldBeams,
 } from './scene.js';
 import {
@@ -42,7 +42,8 @@ export class Renderer {
       if (run.world.breaks > 0 && s.mode !== 'menu') this.drawGhostBuild(g, s.blueprint);
       drawWorldBeams(g, this.textures, run.world, s.stressView && s.mode !== 'menu');
     }
-    drawAnchors(g, level, s.time, s.mode === 'build');
+    const drilled = s.mode === 'menu' ? [] : s.blueprint.points.filter((p) => p.bolt);
+    drawAnchors(g, level, s.time, s.mode === 'build', drilled);
     if (run) drawBillets(g, run.world);
     drawLava(g, s.time);
     s.effects.draw(g);
@@ -84,13 +85,16 @@ export class Renderer {
       g.stroke();
     }
     g.setLineDash([]);
-    const first = blueprint.beams[0];
-    if (first) {
-      const p = blueprint.points[first.p];
+    // Label the plan under its lowest joint, away from the billets rolling over the top.
+    let low = null;
+    for (const b of blueprint.beams) {
+      for (const p of [blueprint.points[b.p], blueprint.points[b.q]]) if (!low || p.y > low.y) low = p;
+    }
+    if (low) {
       g.font = 'bold 12px "Trebuchet MS", system-ui, sans-serif';
-      g.textAlign = 'left';
-      g.fillStyle = 'rgba(150,220,255,0.85)';
-      g.fillText('- - your build as placed', p.x + 8, p.y - 14);
+      g.textAlign = 'center';
+      g.fillStyle = 'rgba(150,220,255,0.9)';
+      g.fillText('dashed: your build as placed', low.x, Math.min(low.y + 22, 640));
     }
     g.restore();
   }
@@ -112,6 +116,15 @@ export class Renderer {
       g.beginPath();
       g.arc(p.x, p.y, 12, 0, Math.PI * 2);
       g.stroke();
+    }
+    if (s.tool === 'bolt') {
+      const spot = s.blueprint.checkBolt(b.pointer.x, b.pointer.y);
+      g.globalAlpha = 0.6;
+      drawBoltHead(g, spot.x, spot.y, 1, 1);
+      g.globalAlpha = 1;
+      this.drawCursor(g, spot, spot.ok ? '#8fd18f' : '#ff5a3c');
+      this.drawTag(g, spot.x, spot.y, spot.ok ? `Rock bolt  $${BOLT_COST}` : spot.reason, spot.ok);
+      return;
     }
     const pv = b.preview(s.tool);
     if (!pv) {
@@ -135,11 +148,15 @@ export class Renderer {
     g.lineTo(pv.end.x, pv.end.y);
     g.stroke();
     this.drawCursor(g, pv.end, ok ? '#8fd18f' : '#ff5a3c');
-    const label = ok ? `${Math.round(pv.check.len)} px   $${pv.check.cost}` : pv.check.reason;
+    this.drawTag(g, pv.end.x, pv.end.y, ok ? `${Math.round(pv.check.len)} px   $${pv.check.cost}` : pv.check.reason, ok);
+  }
+
+  /** A small label beside the cursor: price when a placement is allowed, the reason when not. */
+  drawTag(g, x, y, label, ok) {
     g.font = 'bold 14px "Trebuchet MS", system-ui, sans-serif';
     g.textAlign = 'left';
-    const tx = pv.end.x + 14;
-    const ty = pv.end.y - 12;
+    const tx = x + 14;
+    const ty = y - 12;
     const w = g.measureText(label).width + 12;
     g.fillStyle = 'rgba(16,14,18,0.85)';
     g.fillRect(tx - 6, ty - 15, w, 22);

@@ -173,6 +173,15 @@ export class World {
   updateHeat() {
     for (const beam of this.beams) {
       beam.heat = Math.max(0, beam.heat - 0.05 * STEP);
+      // A piece that falls into the lava heats through, chars if it is oak, and bubbles.
+      const sunk = (beam.a.y > this.lavaY ? 1 : 0) + (beam.b.y > this.lavaY ? 1 : 0);
+      if (sunk) {
+        beam.heat = Math.min(1.25, beam.heat + 0.6 * sunk * STEP);
+        if (Math.floor(this.time * 6) !== Math.floor((this.time - STEP) * 6)) {
+          const end = beam.a.y > this.lavaY ? beam.a : beam.b;
+          this.events.push({ type: 'bubble', x: end.x, y: this.lavaY });
+        }
+      }
       if (beam.mat.burns && !beam.burnt && beam.heat >= 1) {
         beam.burnt = true;
         if (!beam.broken) this.breakBeam(beam, 'charred', 1);

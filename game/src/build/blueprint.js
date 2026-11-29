@@ -7,6 +7,7 @@ import { insideRock } from '../levels/levels.js';
 
 export const GRID = 20;
 export const SNAP_RADIUS = 16;
+export const BOLT_COST = 30;
 const MIN_LENGTH = 24;
 const MAX_BEAMS = 140;
 
@@ -20,7 +21,34 @@ export class Blueprint {
   get spent() {
     let total = 0;
     for (const b of this.beams) total += beamCost(b.mat, this.beamLength(b));
+    for (const p of this.points) if (p.bolt) total += BOLT_COST;
     return total;
+  }
+
+  /** Where a rock bolt would go for the cursor at (x, y), and whether it may. */
+  checkBolt(x, y) {
+    const spot = { x: Math.round(x / GRID) * GRID, y: Math.round(y / GRID) * GRID, ok: false, reason: '' };
+    if (!insideRock(this.level, spot.x, spot.y)) spot.reason = 'Bolts go into rock';
+    else if (this.nearestPoint(spot.x, spot.y, GRID * 0.9) >= 0) spot.reason = 'Too close to a joint';
+    else if (this.spent + BOLT_COST > this.level.budget) spot.reason = 'Over budget';
+    else spot.ok = true;
+    return spot;
+  }
+
+  addBolt(spot) {
+    this.points.push({ x: spot.x, y: spot.y, anchor: true, bolt: true });
+  }
+
+  /** Removes a placed rock bolt with no beams on it; the level's own bolts stay. */
+  removeBolt(index) {
+    const p = this.points[index];
+    if (!p || !p.bolt || this.beams.some((b) => b.p === index || b.q === index)) return false;
+    this.points.splice(index, 1);
+    for (const b of this.beams) {
+      if (b.p > index) b.p--;
+      if (b.q > index) b.q--;
+    }
+    return true;
   }
 
   beamLength(b) {

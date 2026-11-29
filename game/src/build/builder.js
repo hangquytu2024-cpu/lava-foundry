@@ -72,6 +72,10 @@ export class Builder {
       this.erase(x, y);
       return;
     }
+    if (tool === 'bolt') {
+      this.placeBolt(x, y);
+      return;
+    }
     if (!MATERIALS[tool]) return;
     if (this.from >= 0 && this.clickMode) {
       this.place(tool);
@@ -117,8 +121,30 @@ export class Builder {
     this.cancel();
   }
 
+  placeBolt(x, y) {
+    const spot = this.blueprint.checkBolt(x, y);
+    if (!spot.ok) {
+      this.feedback.say(spot.reason);
+      this.feedback.deny();
+      return;
+    }
+    this.pushUndo();
+    this.blueprint.addBolt(spot);
+    this.feedback.place();
+  }
+
   erase(x, y) {
-    const i = this.blueprint.nearestBeam(x, y, 12);
+    const bp = this.blueprint;
+    const p = bp.nearestPoint(x, y, 10);
+    if (p >= 0 && bp.points[p].bolt) {
+      const snap = bp.snapshot();
+      if (bp.removeBolt(p)) {
+        this.undoStack.push(snap);
+        this.feedback.click();
+        return;
+      }
+    }
+    const i = bp.nearestBeam(x, y, 12);
     if (i < 0) return;
     this.pushUndo();
     this.blueprint.removeBeam(i);
