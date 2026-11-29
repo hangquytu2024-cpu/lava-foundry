@@ -254,11 +254,18 @@ export function drawMenu(g, s, buttons, levels) {
     }
     text(g, lv.free ? 'SANDBOX' : `FLOOR ${i + 1}`, x + 14, y + 24, 12, '#9aa7b3');
     text(g, lv.name, x + 14, y + 52, 22, locked ? '#6b6470' : '#ffe08a');
-    text(g, locked ? 'Earn a star on the floor before' : lv.brief.slice(0, 40), x + 14, y + 76, 12, '#c9d6e0', 'left', 'normal');
+    text(g, locked ? 'Earn a star on the floor before' : shortBrief(lv.brief, 38), x + 14, y + 76, 12, '#c9d6e0', 'left', 'normal');
     if (!lv.free) stars(g, s.progress.stars[i], x + 14, y + 112, 22);
     else text(g, 'No budget, no rules', x + 14, y + 110, 13, '#ffb347');
     text(g, `${i + 1}`, x + 228, y + 24, 14, '#ffb347', 'right');
     if (!locked) buttons.push({ x, y, w: 246, h: 132, action: `level:${i}` });
   });
   text(g, 'Mouse: drag parts from gold bolts. Keys: 1-8 pick a floor, Space pour, Z undo, Tab load colours, M sound.', 124, 568, 14, '#c9d6e0', 'left', 'normal');
+}
+
+/** A floor's brief cut to `max` characters at a word boundary, with "..." when cut. */
+function shortBrief(brief, max) {
+  if (brief.length <= max) return brief;
+  const cut = brief.slice(0, max);
+  return `${cut.slice(0, cut.lastIndexOf(' '))}...`;
 }
