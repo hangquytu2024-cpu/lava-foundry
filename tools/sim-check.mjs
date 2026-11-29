@@ -39,6 +39,7 @@ const cases = [
   ['shelf-mould', 'shelfDeck'],
   ['twin-ladles', 'steelTruss'],
   ['heavy-ingots', 'steelTruss'],
+  ['bare-rock', 'drilledTruss'],
   ['free-foundry', 'steelTruss'],
 ];
 

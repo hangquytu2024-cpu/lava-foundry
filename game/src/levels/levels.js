@@ -88,6 +88,18 @@ export const LEVELS = [
     materials: ['girder', 'plank', 'chain', 'spring'],
   },
   {
+    id: 'bare-rock',
+    name: 'Bare Rock',
+    brief: 'Only two bolts on this floor. Drill your own into the rock.',
+    twist: 'Key 5 drills a rock bolt anywhere in rock, $30 each.',
+    budget: 800, par: 640, quota: 4, seed: 71,
+    solids: [LEFT_LEDGE, RIGHT_LEDGE_MOULD, PILLAR],
+    anchors: [[334, 346], [860, 520]],
+    pours: [STANDARD_POUR],
+    mould: STANDARD_MOULD,
+    materials: ['girder', 'plank', 'chain', 'spring'],
+  },
+  {
     id: 'free-foundry',
     name: 'Free Foundry',
     brief: 'No budget, no quota. Build anything, pour, and break it.',

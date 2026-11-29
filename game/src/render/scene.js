@@ -305,12 +305,22 @@ export function drawBlueprint(g, textures, blueprint, highlightIndex, time) {
 /** The live structure during a pour, with stress on each spine when `stressView` is on. */
 export function drawWorldBeams(g, textures, world, stressView) {
   const joints = new Map();
-  for (const beam of world.beams) {
+  world.beams.forEach((beam, i) => {
     const ratio = beam.mat.strength === Infinity ? beam.load / 20000 : beam.load / beamLimit(beam);
-    const showStress = stressView && !beam.broken && beam.mat.key !== 'chain' ? ratio : stressView && beam.mat.key === 'chain' ? ratio : null;
-    drawBeam(g, textures, beam.a.x, beam.a.y, beam.b.x, beam.b.y, beam.mat, beam.heat, beam.broken ? null : showStress);
+    const showStress = stressView && !beam.broken ? ratio : null;
+    // A beam past 75% of its limit shudders across its length, harder as it nears the snap.
+    const strain = beam.broken || beam.mat.strength === Infinity ? 0 : Math.max(0, Math.min(1, (ratio - 0.75) / 0.25));
+    let ox = 0;
+    let oy = 0;
+    if (strain > 0) {
+      const len = Math.hypot(beam.b.x - beam.a.x, beam.b.y - beam.a.y) || 1;
+      const wobble = Math.sin(world.time * 70 + i * 1.7) * strain * 3;
+      ox = (-(beam.b.y - beam.a.y) / len) * wobble;
+      oy = ((beam.b.x - beam.a.x) / len) * wobble;
+    }
+    drawBeam(g, textures, beam.a.x + ox, beam.a.y + oy, beam.b.x + ox, beam.b.y + oy, beam.mat, beam.heat, showStress);
     for (const n of [beam.a, beam.b]) joints.set(n, (joints.get(n) ?? 0) + 1);
-  }
+  });
   for (const [n, count] of joints) {
     if (n.fixed) continue;
     drawJoint(g, n.x, n.y, count === 1 && world.beams.some((b) => b.broken && (b.a === n || b.b === n)));
