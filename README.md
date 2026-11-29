@@ -11,7 +11,7 @@
 ## How to play
 
 - Drag from a gold bolt or a joint to place a part. Parts snap to joints and to a 20 px grid, and a ghost shows the length, the price and why a placement is refused. Click-click placing works too.
-- Keys `1`-`4` pick a part, `X` or right click erases, `Z` undoes, `C` clears. `Space` pours.
+- Keys `1`-`4` pick a part. `5` is the rock bolt: click rock to drill a new fixed point for $30. `X` or right click erases, `Z` undoes, `C` clears. `Space` pours.
 - During a pour, every beam shows its load from green to red. Steel holds the most and costs the most. Oak is cheap but chars and breaks through when hot steel rolls on it for long. Chains only pull. Springs give and spring back.
 - 6 floors, each with a budget, a quota and one new twist: chains from a crane rail, heavy ingots, a rock hood, a raised mould, two ladles. Stars: meet the quota, land every billet, spend at most the par. Free Foundry has no budget, and `B` drops extra billets.
 - After a pour: `Enter` rebuilds with the part that failed first flashing, `P` replays the failure in slow motion and holds on it, `R` pours again. `S` is slow motion, `Tab` turns load colours on and off, `M` mutes.
