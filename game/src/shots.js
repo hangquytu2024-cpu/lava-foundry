@@ -8,6 +8,8 @@ import { SAMPLE_BUILDS, applySampleBuild } from './levels/sample-builds.js';
 const SCENES = {
   // Cover: two ladles pouring onto a cheap oak-and-steel deck as it gives way.
   collapse: { level: 'twin-ladles', build: 'mixedDeck', mode: 'run', seconds: 5.0 },
+  // The steel truss filling the mould while the oak funnel under the overhead ladle tears.
+  funnel: { level: 'twin-ladles', build: 'trussAndFunnel', mode: 'run', seconds: 6.2 },
   // Heavy ingots breaking the same deck.
   'collapse-heavy': { level: 'heavy-ingots', build: 'mixedDeck', mode: 'run', seconds: 4.1 },
   // An all-oak chute giving way on the first floor.

@@ -18,6 +18,14 @@ export const SAMPLE_BUILDS = {
     [334, 346, 470, 400, 'girder'], [470, 400, 600, 452, 'plank'], [600, 452, 730, 494, 'plank'], [730, 494, 860, 520, 'girder'],
     [346, 470, 470, 400, 'plank'], [566, 560, 600, 452, 'spring'], [634, 560, 600, 452, 'plank'], [852, 612, 730, 494, 'plank'],
   ],
+  // Twin Ladles, a steel truss for the main stream and an oak funnel on chains under the
+  // overhead ladle: the truss fills the mould while the funnel gives way.
+  trussAndFunnel: [
+    [334, 346, 470, 400, 'girder'], [470, 400, 600, 452, 'girder'], [600, 452, 730, 494, 'girder'], [730, 494, 860, 520, 'girder'],
+    [346, 470, 470, 400, 'girder'], [566, 560, 600, 452, 'girder'], [634, 560, 600, 452, 'girder'],
+    [634, 560, 730, 494, 'girder'], [852, 612, 730, 494, 'girder'],
+    [520, 200, 540, 300, 'chain'], [700, 200, 680, 300, 'chain'], [540, 300, 610, 340, 'plank'], [680, 300, 610, 340, 'plank'],
+  ],
   // Hanging Chute, a deck hung from the crane rail on chains.
   hungDeck: [
     [334, 346, 470, 400, 'girder'], [470, 400, 600, 452, 'girder'], [600, 452, 730, 494, 'girder'], [730, 494, 860, 520, 'girder'],

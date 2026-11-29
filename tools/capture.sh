@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 CHROME="${CHROME:-/c/Program Files/Google/Chrome/Application/chrome.exe}"
 TMP="${TMPDIR:-/tmp}/lava-shots"
 mkdir -p "$TMP"
-for pair in "1-cover:collapse" "2-build:build" "3-pour:pour" "4-result:result"; do
+for pair in "1-cover:funnel" "2-build:build" "3-collapse:collapse-heavy" "4-result:result"; do
   name="${pair%%:*}"; scene="${pair##*:}"
   "$CHROME" --headless=new --disable-gpu --hide-scrollbars --window-size=1280,720 \
     --virtual-time-budget=4000 --screenshot="$TMP/$name.png" "http://localhost:8093/?shot=$scene" 2>/dev/null

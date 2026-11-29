@@ -37,7 +37,7 @@ node tools/sim-check.mjs                       # headless check: every floor win
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts   # hand-in: game/, screenshots/, dossier.json
 ```
 
-Screenshots come from the game's own scenes (`?shot=collapse|build|pour|result`), captured by `tools/capture.sh`.
+Screenshots come from the game's own scenes (`?shot=funnel|build|collapse-heavy|result`), captured by `tools/capture.sh`.
 
 ---
 
