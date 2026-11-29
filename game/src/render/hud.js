@@ -260,5 +260,5 @@ export function drawMenu(g, s, buttons, levels) {
     text(g, `${i + 1}`, x + 228, y + 24, 14, '#ffb347', 'right');
     if (!locked) buttons.push({ x, y, w: 246, h: 132, action: `level:${i}` });
   });
-  text(g, 'Mouse: drag parts from gold bolts. Keys: 1-7 pick a floor, Space pour, Z undo, Tab load colours, M sound.', 124, 568, 14, '#c9d6e0', 'left', 'normal');
+  text(g, 'Mouse: drag parts from gold bolts. Keys: 1-8 pick a floor, Space pour, Z undo, Tab load colours, M sound.', 124, 568, 14, '#c9d6e0', 'left', 'normal');
 }
