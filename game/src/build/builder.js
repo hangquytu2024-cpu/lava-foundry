@@ -47,6 +47,7 @@ export class Builder {
   }
 
   clear() {
+    this.cancel();
     if (!this.blueprint.beams.length) return;
     this.pushUndo();
     this.blueprint.clear();
@@ -134,6 +135,8 @@ export class Builder {
   }
 
   erase(x, y) {
+    // Erasing renumbers joints, so a half-placed beam's start would point at the wrong one.
+    this.cancel();
     const bp = this.blueprint;
     const p = bp.nearestPoint(x, y, 10);
     if (p >= 0 && bp.points[p].bolt) {

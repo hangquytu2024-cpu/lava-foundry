@@ -60,6 +60,10 @@ export class Session {
 
   openMenu() {
     this.mode = 'menu';
+    this.paused = false;
+    this.slowMotion = false;
+    this.replayUntil = 0;
+    this.highlight = -1;
     this.result = null;
     this.levelIndex = 0;
     const demo = applySampleBuild(new Blueprint(LEVELS[0]), SAMPLE_BUILDS.steelTruss);
@@ -142,6 +146,7 @@ export class Session {
     else if (name === 'stop') this.rebuild();
     else if (name === 'undo') {
       if (this.mode !== 'build') this.rebuild();
+      this.highlight = -1;
       this.builder.undo();
     } else if (name === 'menu') this.openMenu();
     else if (name === 'stress') this.stressView = !this.stressView;
@@ -186,7 +191,10 @@ export class Session {
       this.say(this.paused ? 'Paused' : 'Running');
     } else if (code === 'Enter' && this.mode === 'result') this.rebuild();
     else if (code === 'KeyN' && this.mode === 'result' && this.result.win) this.action('next');
-    else if (code === 'KeyC' && this.mode === 'build') this.builder.clear();
+    else if (code === 'KeyC' && this.mode === 'build') {
+      this.highlight = -1;
+      this.builder.clear();
+    }
     else if (code === 'KeyX') this.setTool('erase');
     else if (code === 'KeyB') {
       if (this.mode === 'run' && this.level.free) this.dropBillet();
@@ -208,7 +216,11 @@ export class Session {
   }
 
   pointerDown(x, y, button) {
-    if (this.mode === 'build') this.builder.down(x, y, button, this.tool);
+    if (this.mode === 'build') {
+      // Any edit renumbers beams, so the failure highlight would land on the wrong one.
+      if (button === 2 || this.tool === 'erase' || this.builder.from >= 0) this.highlight = -1;
+      this.builder.down(x, y, button, this.tool);
+    }
     else if (this.mode === 'run' && this.level.free && this.tool === 'billet') {
       this.builder.move(x, y);
       this.dropBillet();
